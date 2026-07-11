@@ -1,0 +1,106 @@
+/* ============================================================
+   GLOBAL — Body reset, font base, and background artwork
+   ============================================================ */
+
+body {
+    font-family: var(--font-body);
+    background:  var(--bg);
+    color:       var(--white);
+    overflow-x:  hidden;
+    overflow-y:  hidden; /* Lock viewport initially */
+    min-height:  100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+body.transition-running {
+    overflow: hidden !important;
+    pointer-events: none !important;
+}
+
+body.letter-active,
+body[data-app-state="invitation"],
+body[data-app-state="letter"],
+body[data-app-state="timer"] {
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+/* ─── Layer 1: Fantasy Garden Background Artwork ────────── */
+body::before {
+    content:  "";
+    position: fixed;
+    inset:    -10%; /* Generous bleed area to allow scaling without edge clipping */
+    z-index:  -3;
+
+    background-image:    url("../assets/images/background/fantasy-garden.webp");
+    background-size:     cover;
+    background-position: center center;
+    background-repeat:   no-repeat;
+    
+    /* Default Cinematic Zoom */
+    transform:           scale(1.12) translateZ(0);
+    transition:          transform 0.4s ease-out;
+    will-change:         transform;
+}
+
+/* Cinematic Camera Depth Move — Background parallax */
+body.camera-moving::before,
+body.letter-unfolding::before,
+body.letter-active::before,
+body[data-app-state="invitation"]::before,
+body[data-app-state="letter"]::before,
+body[data-app-state="timer"]::before {
+    transform: scale(1.20) translateY(-60px) translateZ(0);
+    /* Camera focus depth: very subtle 1px blur + slight desaturation */
+    filter: blur(1px) saturate(0.9);
+    transition: transform 8s cubic-bezier(0.22, 1, 0.36, 1), filter 3s ease-out;
+}
+
+/* Dynamically adjust background zoom factor based on aspect ratio */
+@media (min-aspect-ratio: 16/9) {
+    body::before {
+        transform: scale(1.08) translateY(1%);
+    }
+}
+
+@media (max-aspect-ratio: 4/3) {
+    body::before {
+        transform: scale(1.15) translateX(2%);
+    }
+}
+
+/* ─── Layer 2: Subtle Ambient Overlay (20-30% opacity) ──── */
+body::after {
+    content:  "";
+    position: fixed;
+    inset:    0;
+    z-index:  -2;
+    
+    /* Subtle darken to let typography pop without obscuring the artwork */
+    background: rgba(8, 3, 18, 0.22);
+    transition: background 3s ease-out;
+}
+
+/* Darken during camera move + invitation + letter states */
+body.camera-moving::after,
+body.letter-active::after,
+body[data-app-state="invitation"]::after,
+body[data-app-state="letter"]::after,
+body[data-app-state="timer"]::after {
+    background: rgba(8, 3, 18, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.camera-moving::before,
+    body.letter-unfolding::before,
+    body.letter-active::before,
+    body[data-app-state="invitation"]::before,
+    body[data-app-state="letter"]::before,
+    body[data-app-state="timer"]::before {
+        transform: scale(1.12) translateZ(0) !important;
+        filter: none !important;
+    }
+}

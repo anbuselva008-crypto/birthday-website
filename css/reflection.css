@@ -1,0 +1,288 @@
+/* ============================================================
+   REFLECTION SECTION — Phase 5.1
+   Emotional pause between the Vintage Letter and the Journey Timer.
+
+   IMPLEMENTATION RULES:
+   - Do NOT modify Hero, Letter, Timer, or any existing section.
+   - All animations use transform and opacity only.
+   - No new particles or background changes.
+   ============================================================ */
+
+#reflection-section {
+    width: 100%;
+    max-width: min(90vw, 600px);
+    margin: 80px auto 0;  /* Space below the timer cards */
+    padding: 0 24px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0;
+
+    /* Hidden until IntersectionObserver triggers reveal */
+    opacity: 0;
+    transform: translateY(40px) translateZ(0);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    transition:
+        opacity  900ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Visible state — applied by JS via IntersectionObserver */
+#reflection-section.visible {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+}
+
+
+/* ─── Heading: "The story doesn't end here..." ─────────────── */
+.reflection-heading {
+    font-family:    var(--font-body);
+    font-weight:    500;
+    font-size:      clamp(1rem, 2vw, 1.25rem);
+    letter-spacing: 2px;
+    color:          var(--white);
+    text-shadow:    0 0 20px rgba(255, 255, 255, 0.18);
+    margin-bottom:  48px;
+    line-height:    1.5;
+}
+
+
+/* ─── Body Stanzas ────────────────────────────────────────── */
+.reflection-body {
+    display:        flex;
+    flex-direction: column;
+    align-items:    center;
+    gap:            2px;
+    margin-bottom:  40px;
+}
+
+.reflection-body p {
+    font-family:    var(--font-body);
+    font-weight:    300;
+    font-size:      clamp(0.88rem, 1.6vw, 1.05rem);
+    letter-spacing: 1px;
+    color:          rgba(255, 255, 255, 0.80);
+    line-height:    2;
+}
+
+/* The blank line between stanzas */
+.reflection-body br {
+    display: block;
+    content: "";
+    margin:  10px 0;
+}
+
+
+/* ─── CTA Line: "Scroll down to continue..." ──────────────── */
+.reflection-cta {
+    font-family:    var(--font-body);
+    font-weight:    400;
+    font-size:      clamp(0.78rem, 1.2vw, 0.9rem);
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color:          rgba(255, 255, 255, 0.95); /* Slightly brighter */
+    text-shadow:    0 0 12px rgba(255, 255, 255, 0.22);
+    margin-bottom:  28px;
+}
+
+
+/* ─── Triple Cascade Arrow ────────────────────────────────── */
+/*
+ * Three arrows animate in a rolling wave — one after another.
+ * Each arrow breathes opacity 0.3 → 1 → 0.3 while floating
+ * 0 → 10px → 0. Staggered 300ms apart.
+ */
+.reflection-arrow {
+    display:        flex;
+    flex-direction: column;
+    align-items:    center;
+    gap:            -2px;   /* Slightly overlapping for a chevron feel */
+    margin-top:     4px;
+}
+
+.reflection-arrow svg {
+    display: block;
+    color:   rgba(255, 255, 255, 0.30);
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+}
+
+/* Visible state kicks off the staggered animation */
+#reflection-section.visible .reflection-arrow svg:nth-child(1) {
+    animation: arrowCascade 1.8s ease-in-out 0ms   infinite;
+}
+#reflection-section.visible .reflection-arrow svg:nth-child(2) {
+    animation: arrowCascade 1.8s ease-in-out 300ms infinite;
+}
+#reflection-section.visible .reflection-arrow svg:nth-child(3) {
+    animation: arrowCascade 1.8s ease-in-out 600ms infinite;
+}
+
+@keyframes arrowCascade {
+    0%, 100% { opacity: 0.30; transform: translateY(0px)  translateZ(0); }
+    50%       { opacity: 1;    transform: translateY(10px) translateZ(0); }
+}
+
+
+/* ─── Cinematic Gradient Separator ───────────────────────── */
+/*
+ * A full-width soft gradient that visually closes the reflection
+ * zone before the timer begins. Not a rule — just depth.
+ */
+#reflection-section::after {
+    content:  "";
+    display:  block;
+    width:    100vw;
+    height:   120px;
+    margin-top: 60px;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(0, 0, 0, 0.22),
+        transparent
+    );
+    pointer-events: none;
+    flex-shrink: 0;
+}
+
+
+/* ─── Phase 5.1: Scroll More Guidance ──────────────────────── */
+.scroll-more-guide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    
+    /* Typography matching timer heading (Cinzel/uppercase/spacing) */
+    font-family: var(--font-cinzel, var(--font-body));
+    font-weight: 500;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+    
+    /* Entrance hidden state */
+    opacity: 0;
+    transform: translateY(20px) translateZ(0);
+    filter: blur(6px);
+    transition: opacity 700ms cubic-bezier(.22, 1, .36, 1),
+                transform 700ms cubic-bezier(.22, 1, .36, 1),
+                filter 700ms cubic-bezier(.22, 1, .36, 1);
+    will-change: opacity, transform, filter;
+    backface-visibility: hidden;
+}
+
+.scroll-more-guide.visible {
+    opacity: 1;
+    transform: translateY(0) translateZ(0);
+    filter: blur(0);
+}
+
+.scroll-more-arrow {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.scroll-more-guide.visible .scroll-more-arrow svg {
+    animation: guideArrowFloat 1.8s ease-in-out infinite;
+}
+
+@keyframes guideArrowFloat {
+    0%, 100% {
+        transform: translateY(0) translateZ(0);
+        opacity: 0.70;
+    }
+    50% {
+        transform: translateY(10px) translateZ(0);
+        opacity: 1.00;
+    }
+}
+
+/* ─── Timer → Guide → Reflection: adjacent sibling push ───── */
+#timer-section + #scroll-more-guide {
+    margin-top: 40px;
+}
+
+#scroll-more-guide + #reflection-section {
+    margin-top: 24px;
+}
+
+
+/* ─── Reflection → Letter: 220px empty space push ─────────── */
+/*
+ * Forces the letter fully out of the viewport while reading.
+ * Letter only appears after the user consciously scrolls past
+ * the reflection section.
+ */
+#reflection-section + .letter-container {
+    margin-top: 220px;
+}
+
+
+/* ─── Responsive ──────────────────────────────────────────── */
+@media (max-width: 1024px) {
+    #timer-section + #scroll-more-guide {
+        margin-top: 36px;   /* Tablet: 36px (fits 36-42px) */
+    }
+    #scroll-more-guide + #reflection-section {
+        margin-top: 22px;   /* Tablet: 22px (fits 20-28px) */
+    }
+}
+
+@media (max-width: 768px) {
+    #reflection-section {
+        margin-top: 20px;   /* Connected visual flow */
+        max-width:  92vw;
+    }
+
+    .reflection-heading {
+        margin-bottom: 36px;
+    }
+
+    #timer-section + #scroll-more-guide {
+        margin-top: 24px;   /* Mobile: 24px (fits 24-32px) */
+    }
+
+    #scroll-more-guide + #reflection-section {
+        margin-top: 20px;   /* Mobile: 20px (fits 20-28px) */
+    }
+
+    /* Scale down the empty push before letter on mobile */
+    #reflection-section + .letter-container {
+        margin-top: 140px;
+    }
+}
+
+
+/* ─── Accessibility: Reduced Motion ──────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    #reflection-section {
+        transform:  none !important;
+        transition: opacity 1.2s ease-out !important;
+    }
+
+    /* Stop all three arrow animations */
+    #reflection-section.visible .reflection-arrow svg {
+        animation: none !important;
+        opacity: 0.5;
+    }
+
+    .scroll-more-guide {
+        transform: none !important;
+        transition: opacity 700ms ease-out !important;
+        filter: none !important;
+    }
+
+    .scroll-more-guide.visible .scroll-more-arrow svg {
+        animation: none !important;
+        opacity: 0.75;
+    }
+}

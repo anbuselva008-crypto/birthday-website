@@ -1,0 +1,63 @@
+/* ============================================================
+   RESET — sensible defaults, no opinions
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+    margin:     0;
+    padding:    0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    /* Prevent layout shift from scrollbar appearing */
+    scrollbar-gutter: stable;
+    overflow-x: hidden;
+}
+
+body {
+    min-height:              100vh;
+    text-rendering:          optimizeLegibility;
+    -webkit-font-smoothing:  antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+    display:   block;
+    max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+    font:    inherit;
+    border:  none;
+    outline: none;
+}
+
+button {
+    background: none;
+    cursor:     pointer;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+a {
+    text-decoration: none;
+    color:           inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: inherit;
+    line-height: 1.1;
+}

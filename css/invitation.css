@@ -1,0 +1,203 @@
+/* ============================================================
+   PHASE 4.1.1 — THE INVITATION OVERLAY REFINEMENT
+   Sharp text overlay, sequential timeline styles, and safe positioning.
+   
+   IMPLEMENTATION RULES:
+   - Do not redesign hero layout or typography.
+   - Do NOT apply any filter: blur(...) to text elements.
+   - Text elements must remain 100% crisp at all times.
+   - Background garden is blurred via global.css only.
+   ============================================================ */
+
+/* ─── Hero Exit Animations ───────────────────────────────── */
+body.camera-moving main#hero {
+    transform: scale(1.08) translateY(-70px) translateZ(0);
+    transform-origin: center center;
+    transition: transform var(--camera-duration, 2200ms) cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+body.kaviya-exiting .hero-character img {
+    opacity: 0;
+    transform: translateX(20px) scale(0.98) translateZ(0);
+    filter:
+        drop-shadow(6px 2px 10px rgba(247, 215, 116, 0.16))
+        drop-shadow(-5px -2px 10px rgba(180, 220, 255, 0.10))
+        drop-shadow(0 15px 25px rgba(8, 3, 18, 0.45));
+    transition:
+        opacity var(--kaviya-fade, 1400ms) ease-out,
+        transform var(--kaviya-fade, 1400ms) ease-out,
+        filter var(--kaviya-fade, 1400ms) ease-out;
+    will-change: transform, opacity, filter;
+}
+
+body.hero-text-fading .hero-text,
+body.hero-text-fading .hero-scroll {
+    opacity: 0;
+    transform: translateY(-12px) translateZ(0);
+    transition:
+        opacity var(--hero-fade, 1200ms) ease-out,
+        transform var(--hero-fade, 1200ms) ease-out;
+    pointer-events: none;
+}
+
+/* ─── Background Depth Vignette ─────────────────────────── */
+body.camera-moving main#hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: radial-gradient(
+        ellipse 60% 70% at 35% 50%,
+        transparent 0%,
+        rgba(8, 3, 18, 0.18) 60%,
+        rgba(8, 3, 18, 0.35) 100%
+    );
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2s ease-out;
+}
+
+body.invitation-showing main#hero::after {
+    opacity: 1;
+}
+
+/* ─── Cinematic Invitation Overlay ───────────────────────── */
+#cinematic-scroll-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    
+    opacity: 0;
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+/* Fade In: invitation-showing */
+body.invitation-showing #cinematic-scroll-overlay {
+    animation: invitationFadeIn var(--overlay-fade, 800ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes invitationFadeIn {
+    0%   { opacity: 0; transform: translateY(25px) translateZ(0); }
+    100% { opacity: 1; transform: translateY(0)    translateZ(0); }
+}
+
+/* Dissolve Out: invitation-dissolving (Sharp dissolve, NO text blur) */
+body.invitation-dissolving #cinematic-scroll-overlay {
+    animation: invitationDissolve var(--dissolve-duration, 600ms) ease-out forwards;
+}
+
+@keyframes invitationDissolve {
+    0%   { opacity: 1; transform: scale(1)    translateZ(0); }
+    100% { opacity: 0; transform: scale(0.98) translateZ(0); }
+}
+
+/* ─── Invitation Text Wrapper ────────────────────────────── */
+.invitation-text-wrapper {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+    justify-items: center;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 24px; /* Arrow has exactly 24px spacing below text */
+    width: 100%;
+    max-width: min(90vw, 520px);
+    padding-inline: 24px; /* Mobile safe padding so text never touches screen edges */
+    box-sizing: border-box;
+}
+
+.invitation-sentence {
+    grid-area: 1 / 1; /* Stacks all sentences in the exact same grid cell */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: clamp(18px, 6vw, 42px);
+    letter-spacing: clamp(1px, 0.8vw, 6px);
+    line-height: 1.35;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+    
+    /* Strict wrapping rules */
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    
+    /* Perfect sharpness transition */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease-in-out;
+    will-change: opacity;
+    backface-visibility: hidden;
+}
+
+.invitation-sentence.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ─── Scroll Arrow ────────────────────────────────────────── */
+#scroll-arrow {
+    opacity: 0;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    color: rgba(255, 255, 255, 0.7);
+    transition: opacity 600ms ease-in-out;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+body.invitation-arrow-active #scroll-arrow {
+    opacity: 1;
+    animation: arrowFloat var(--arrow-duration, 2s) ease-in-out infinite;
+}
+
+@keyframes arrowFloat {
+    0%, 100% {
+        transform: translateY(0) translateZ(0);
+    }
+    50% {
+        transform: translateY(8px) translateZ(0);
+    }
+}
+
+/* ─── Responsive Viewport Shifts ──────────────────────────── */
+@media (max-width: 600px) {
+    /* Move the entire overlay upward only on screens below 600px */
+    .invitation-text-wrapper,
+    #scroll-arrow {
+        transform: translateY(-8vh);
+    }
+}
+
+/* ─── Accessibility: Reduced Motion ──────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    #cinematic-scroll-overlay,
+    .invitation-sentence,
+    #scroll-arrow,
+    body.camera-moving main#hero {
+        animation: none !important;
+        transition: opacity 600ms ease-out !important;
+    }
+    
+    body.invitation-showing #cinematic-scroll-overlay {
+        opacity: 1;
+    }
+    
+    body.invitation-arrow-active #scroll-arrow {
+        opacity: 0.7;
+    }
+}

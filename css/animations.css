@@ -1,0 +1,316 @@
+/* ============================================================
+   ANIMATIONS.CSS — Phase 3.3: Slow Emotional Cinematic Timeline
+   ============================================================ */
+
+/* ─── Cinematic Autoplay Compliance Gate ────────────────── */
+.cinematic-gate {
+    position:        fixed;
+    inset:           0;
+    background:      #080312;
+    z-index:         10000;
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    cursor:          pointer;
+    opacity:         0;
+    pointer-events:  none;
+    transition:      opacity 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinematic-gate.active {
+    opacity:        1;
+    pointer-events: auto;
+}
+
+.gate-content {
+    display:         flex;
+    align-items:     center;
+    gap:             15px;
+    font-family:     var(--font-body);
+    font-size:       clamp(0.85rem, 1.8vw, 1.25rem);
+    color:           var(--rose);
+    letter-spacing:  3px;
+    text-transform:  uppercase;
+    text-shadow:     0 0 15px rgba(255, 194, 226, 0.45);
+    animation:       gatePulse 2.5s ease-in-out infinite;
+}
+
+@keyframes gatePulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.97); }
+    50%        { opacity: 1.00; transform: scale(1.03); }
+}
+
+/* ─── Cinematic Curtain (Step 1: Pitch Black Load) ───────── */
+.cinematic-curtain {
+    position:       fixed;
+    inset:          0;
+    background:     #000000;
+    z-index:        9998;
+    pointer-events: none;
+    opacity:        1;
+    transition:     opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─── Background Reveal (Step 2: Slow 2.5s Fade-in) ──────── */
+body::before {
+    opacity:    0;
+    transform:  scale(1.15); /* Start zoomed in slightly */
+    transition: opacity 2.5s ease-out, transform 2.5s ease-out; /* 2.5 seconds duration */
+}
+
+body.reveal-background::before {
+    opacity:   1;
+    transform: scale(1.12); /* Settle back to default scale */
+}
+
+/* Breathing zoom keyframes (Combined with mouse parallax) */
+@keyframes bgBreathing {
+    0%, 100% {
+        transform: translate3d(var(--bg-parallax-x, 0px), var(--bg-parallax-y, 0px), 0) scale(1.12);
+    }
+    50% {
+        transform: translate3d(var(--bg-parallax-x, 0px), var(--bg-parallax-y, 0px), 0) scale(1.14);
+    }
+}
+
+body.reveal-breathing::before {
+    animation: bgBreathing 35s ease-in-out infinite;
+}
+
+/* ─── Ambient Glows initial state ──────────────────────── */
+.stars, .moon-glow, .lantern-glow, .fireflies, .petals {
+    opacity:    0;
+    transition: opacity 2.5s ease-in-out;
+}
+
+body.reveal-sky .stars {
+    opacity:   0.45;
+    animation: starTwinkle 7s ease-in-out infinite;
+}
+
+body.reveal-sky .moon-glow {
+    opacity:   0.65;
+    animation: moonPulse 8s ease-in-out infinite;
+}
+
+body.reveal-lights .lantern-glow {
+    opacity: 0.75;
+}
+
+body.reveal-lights .fireflies {
+    opacity: 1;
+}
+
+body.reveal-petals .petals {
+    opacity: 1;
+}
+
+/* ─── Character Entrance (Step 4: Slow 3.0s Fade-in) ─────── */
+.hero-character img {
+    opacity:    0;
+    transform:  translateY(40px) scale(0.96);
+    /* 3.0 seconds duration, cubic-bezier transition, no bounce */
+    transition: opacity 3.0s cubic-bezier(0.22, 1, 0.36, 1), transform 3.0s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.reveal-character .hero-character img {
+    opacity:   1;
+    transform: translateY(0) scale(1);
+}
+
+/* ─── Text Reveal Sequence (Step 5: 900ms Duration) ──────── */
+
+/* 1. Subtitle (✨ A Special Day ✨) */
+.hero-subtitle {
+    opacity:    0;
+    filter:     blur(8px);
+    transform:  translateY(15px);
+    transition: opacity 1.5s ease-out, filter 1.5s ease-out, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3. Kaviya Sri */
+.hero-name,
+.hero-divider {
+    opacity:    0;
+    filter:     blur(8px);
+    transform:  translateY(15px);
+    transition: opacity 2.0s ease-out, filter 2.0s ease-out, transform 2.0s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 5. Birthday Message & Button */
+.hero-message,
+.hero-btn {
+    opacity:    0;
+    filter:     blur(8px);
+    transform:  translateY(15px);
+    transition: opacity 1.5s ease-out, filter 1.5s ease-out, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Subtitle (✨ A Special Day ✨) */
+body.reveal-ui-subtitle .hero-subtitle {
+    opacity:   1;
+    filter:    blur(0);
+    transform: translateY(0);
+}
+
+/* 2. Happy Birthday Title (Letter Cascade) */
+.letter {
+    display:          inline-block;
+    opacity:          0;
+    filter:           blur(6px);
+    transform:        translateY(8px); /* No scaling */
+    transition:
+        opacity 2.0s ease-out,
+        filter 2.0s ease-out,
+        transform 2.0s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--letter-index) * 0.05s);
+    will-change:      opacity, filter, transform;
+}
+body.reveal-title .letter {
+    opacity:   1;
+    filter:    blur(0);
+    transform: translateY(0);
+}
+
+/* 3. Kaviya Sri */
+body.reveal-ui-name .hero-name {
+    opacity:   1;
+    filter:    blur(0);
+    transform: translateY(0);
+}
+
+/* 4. Elegant Divider */
+body.reveal-ui-name .hero-divider {
+    opacity:   1;
+    filter:    blur(0);
+    transform: translateY(0);
+}
+
+/* 5. Birthday Message */
+body.reveal-ui-message .hero-message {
+    opacity:   1;
+    filter:    blur(0);
+    transform: translateY(0);
+}
+
+/* 6. Begin Story Button */
+body.reveal-ui-btn .hero-btn {
+    opacity:   1;
+    filter:    blur(0);
+    transform: translateY(0);
+}
+
+/* Scroll indicator starts fully invisible */
+.hero-scroll {
+    opacity:    0;
+    transition: opacity 1.2s ease-out, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ============================================================
+   INFINITE AMBIENT LOOPS & INTERACTIVE HOVERS
+   ============================================================ */
+
+/* Twinkling Stars */
+@keyframes starTwinkle {
+    0%, 100% { opacity: 0.25; }
+    50%        { opacity: 0.55; }
+}
+
+/* Moon Glow slow pulse */
+@keyframes moonPulse {
+    0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity:   0.55;
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.06);
+        opacity:   0.75;
+    }
+}
+
+/* Lantern glowing flicker */
+@keyframes lanternFlicker {
+    0%, 100% { opacity: 0.70; transform: translate(-50%, -50%) scale(1); }
+    20%        { opacity: 0.60; transform: translate(-50%, -50%) scale(0.96); }
+    40%        { opacity: 0.80; transform: translate(-50%, -50%) scale(1.02); }
+    65%        { opacity: 0.65; transform: translate(-50%, -50%) scale(0.98); }
+    80%        { opacity: 0.85; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+#lantern-foreground.lantern-glow { animation: lanternFlicker 4.5s ease-in-out infinite; }
+#lantern-archway.lantern-glow    { animation: lanternFlicker 5s ease-in-out infinite 0.4s; }
+#lantern-hanging.lantern-glow    { animation: lanternFlicker 3.8s ease-in-out infinite 0.8s; }
+
+/* Dynamic Sakura Petal Fall */
+@keyframes petalDrift {
+    0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg) scale(var(--petal-scale, 1));
+        opacity:   0;
+    }
+    12% {
+        opacity:   var(--petal-opacity, 0.7);
+    }
+    88% {
+        opacity:   var(--petal-opacity, 0.7);
+    }
+    100% {
+        transform: translateY(105vh) translateX(65px) rotate(360deg) scale(var(--petal-scale, 1));
+        opacity:   0;
+    }
+}
+
+.petal-node {
+    animation:       petalDrift var(--petal-duration, 15s) linear infinite;
+    animation-delay:  var(--petal-delay, 0s);
+    opacity:         0;
+    will-change:     transform, opacity;
+    filter:          blur(var(--petal-blur, 0px));
+}
+
+/* Fireflies bezier-like float */
+@keyframes fireflyFloat {
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity:   0;
+    }
+    15% {
+        opacity:   0.8;
+    }
+    85% {
+        opacity:   0.8;
+    }
+    100% {
+        transform: translate3d(var(--ff-drift-x, 40px), var(--ff-drift-y, -60px), 0);
+        opacity:   0;
+    }
+}
+
+.firefly-node {
+    position:      absolute;
+    border-radius: 50%;
+    background:    #fff1b5;
+    box-shadow:    0 0 6px 2px rgba(247, 215, 116, 0.8);
+    opacity:       0;
+    will-change:   transform, opacity;
+}
+
+/* Button Soft Glow Pulse */
+@keyframes btnGlow {
+    0%, 100% {
+        box-shadow: 0 4px 15px rgba(247, 215, 116, 0.25);
+    }
+    50% {
+        box-shadow: 0 4px 22px rgba(247, 168, 217, 0.45);
+    }
+}
+
+body.cinematic-ready .hero-btn {
+    animation: btnGlow 3.5s ease-in-out infinite;
+}
+
+/* Scroll indicator bounce */
+@keyframes scrollBounce {
+    0%, 100% { transform: translate3d(-50%, 0, 0); }
+    50%        { transform: translate3d(-50%, -6px, 0); }
+}

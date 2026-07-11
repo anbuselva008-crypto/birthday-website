@@ -1,0 +1,33 @@
+:root {
+
+    /* ─── Color Palette ─────────────────────────────────── */
+    --bg:             #080312;
+    --white:          #ffffff;
+    --gold:           #F7D774;
+    --gold-bright:    #fff0c2;
+    --pink:           #F7A8D9;
+    --rose:           #ffc2e2;
+
+    /* ─── Typography Fonts ─────────────────────────────── */
+    --font-script:     'Great Vibes', cursive;
+    --font-heading:    'Cinzel', serif;
+    --font-dance:      'Dancing Script', cursive;
+    --font-body:       'Poppins', sans-serif;
+
+    /* ─── Layout Dimensions ────────────────────────────── */
+    --container-max:   1280px;
+
+    /* ─── UI Transitions ───────────────────────────────── */
+    --transition-fast: 300ms ease;
+    
+    /* ─── Phase 4.1 Cinematic Timeline ─────────────────── */
+    --hero-fade:         1200ms;
+    --kaviya-fade:       1400ms;
+    --camera-duration:   2200ms;
+    --overlay-delay:     2200ms;
+    --overlay-fade:      800ms;
+    --overlay-duration:  3800ms;
+    --arrow-duration:    2s;
+    --dissolve-duration: 600ms;
+
+}

@@ -1,0 +1,171 @@
+/* ============================================================
+   LETTER SECTION — Phase 5.2 (Reordered)
+   Timer → Reflection → Letter
+
+   The letter is now the emotional conclusion.
+   Its entrance animation is viewport-triggered (IntersectionObserver)
+   rather than immediately on page enter, because it sits at the bottom.
+
+   IMPLEMENTATION RULES:
+   - Do NOT modify Hero, Invitation, Timer, or Reflection.
+   - All animations strictly use transform, opacity, filter.
+   - Original aspect ratio always preserved.
+   ============================================================ */
+
+/* ─── Story Section Wrapper ───────────────────────────────── */
+#story-section {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    /* Top padding breathing room for the timer (first element) */
+    padding: 100px 24px 0;
+
+    z-index: 20;
+
+    /* Hidden until revealed by InvitationController */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.5s ease-in-out;
+}
+
+body.letter-active #story-section,
+body.letter-unfolding #story-section,
+body[data-app-state="letter"] #story-section,
+body[data-app-state="timer"] #story-section,
+body[data-app-state="invitation"] #story-section {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ─── Letter Container ────────────────────────────────────── */
+/*
+ * Letter is now the last element in the story section.
+ * It stays hidden in its initial collapsed state.
+ * The IntersectionObserver in letter.js adds .letter-unfolding
+ * when it enters the viewport, then .letter-open for breathing.
+ */
+.letter-container {
+    position: relative;
+    width: 100%;
+    max-width: 740px;
+    margin: 0 auto 120px; /* Bottom breathing room at end of page */
+
+    /* Initial hidden state — stays until JS triggers it */
+    opacity: 0;
+    transform: scale(0.94) rotateX(6deg) rotateZ(-1deg) translateZ(0);
+    filter: blur(6px) brightness(0.7);
+    transform-style: preserve-3d;
+    will-change: transform, opacity, filter;
+    backface-visibility: hidden;
+}
+
+/* ─── Letter Image ────────────────────────────────────────── */
+.letter-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: center top;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    -ms-interpolation-mode: bicubic;
+    user-select: none;
+    -webkit-user-drag: none;
+    border-radius: 3px;
+
+    /*
+     * Three-layer physical shadow:
+     * 1. Ambient diffuse
+     * 2. Paper lift
+     * 3. Warm lantern rim from left
+     */
+    filter:
+        drop-shadow(0 40px 60px rgba(0, 0, 0, 0.50))
+        drop-shadow(0 12px 20px rgba(0, 0, 0, 0.35))
+        drop-shadow(-8px 6px 18px rgba(247, 195, 100, 0.18));
+}
+
+/* ─── Entrance: Unfold ────────────────────────────────────── */
+/*
+ * Triggered by JS adding .letter-unfolding directly to the container
+ * when IntersectionObserver fires (not on page load).
+ */
+.letter-container.letter-unfolding {
+    animation: letterUnfold var(--letter-duration, 1.5s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes letterUnfold {
+    0% {
+        opacity: 0;
+        transform: scale(0.94) rotateX(6deg) rotateZ(-1deg) translateZ(0);
+        filter: blur(6px) brightness(0.7);
+    }
+    60% {
+        filter: blur(0) brightness(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotateX(0deg) rotateZ(-0.5deg) translateZ(0);
+        filter: blur(0) brightness(1);
+    }
+}
+
+/* ─── Post-entrance: Breathing ────────────────────────────── */
+/*
+ * JS adds .letter-open after the unfold animation completes.
+ * Decoupled from global appState so it doesn't fire off-screen.
+ */
+.letter-container.letter-open {
+    opacity: 1;
+    transform: scale(1) rotateX(0deg) rotateZ(-0.5deg) translateZ(0);
+    filter: blur(0) brightness(1);
+    animation: letterBreathe 8s ease-in-out infinite;
+}
+
+@keyframes letterBreathe {
+    0%, 100% {
+        transform: scale(1) rotateX(0deg) rotateZ(-0.5deg) translateY(0px)   translateZ(0);
+    }
+    50% {
+        transform: scale(1) rotateX(0deg) rotateZ(-0.5deg) translateY(-2px) translateZ(0);
+    }
+}
+
+/* ─── Timer spacing note ──────────────────────────────────── */
+/* Timer top spacing: owned by #story-section padding (100px).  */
+/* Reflection→letter spacing: owned by reflection.css.          */
+
+/* ─── Responsive Sizing ───────────────────────────────────── */
+@media (max-width: 1200px) {
+    .letter-container { max-width: 650px; }
+}
+
+@media (max-width: 1024px) {
+    .letter-container { max-width: 520px; }
+    #story-section    { padding-top: 80px; }
+}
+
+@media (max-width: 768px) {
+    .letter-container {
+        max-width: 92vw;
+        margin-bottom: 80px;
+    }
+    #story-section { padding: 70px 16px 0; }
+}
+
+/* ─── Accessibility ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .letter-container {
+        animation: none !important;
+        transition: opacity 1.5s ease-out, filter 1.5s ease-out;
+    }
+    .letter-container.letter-unfolding {
+        opacity: 1;
+        transform: scale(1) rotateZ(-0.5deg) translateZ(0);
+        filter: blur(0) brightness(1);
+    }
+}
